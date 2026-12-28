@@ -1,0 +1,6 @@
+@OrbitIMS.API_HostAddress = http://localhost:5140
+
+GET {{OrbitIMS.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
