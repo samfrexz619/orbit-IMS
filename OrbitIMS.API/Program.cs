@@ -1,6 +1,8 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using OrbitIMS.API.Infrastructure;
+using OrbitIMS.API.Modules.Patients.Interfaces;
+using OrbitIMS.API.Modules.Patients.Services;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +17,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection")
     ));
+
+// Register application services
+builder.Services.AddScoped<IPatientService, PatientService>();
 
 var app = builder.Build();
 
