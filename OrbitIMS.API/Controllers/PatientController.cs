@@ -51,6 +51,73 @@ public class PatientController : ControllerBase
 
     return Ok(patient);
   }
+
+
+  [HttpPut("{id:int}")]
+  public async Task<ActionResult<PatientResponseDto>> UpdatePatient(
+      int id,
+      UpdatePatientDto request)
+  {
+    var patient = await _patientService.UpdatePatientAsync(id, request);
+
+    if (patient is null)
+    {
+      return NotFound(new
+      {
+        message = $"Patient with ID {id} was not found."
+      });
+    }
+
+    return Ok(patient);
+  }
+
+
+
+  [HttpPatch("{id:int}")]
+  public async Task<ActionResult<PatientResponseDto>> PatchPatient(
+      int id,
+      PatchPatientDto request)
+  {
+    try
+    {
+      var patient = await _patientService.PatchPatientAsync(id, request);
+
+      if (patient is null)
+      {
+        return NotFound(new
+        {
+          message = $"Patient with ID {id} was not found."
+        });
+      }
+
+      return Ok(patient);
+    }
+    catch (ArgumentException exception)
+    {
+      return BadRequest(new
+      {
+        message = exception.Message
+      });
+    }
+  }
+
+
+  [HttpDelete("{id:int}")]
+  public async Task<IActionResult> DeletePatient(int id)
+  {
+    var deleted = await _patientService.DeletePatientAsync(id);
+
+    if (!deleted)
+    {
+      return NotFound(new
+      {
+        message = $"Patient with ID {id} was not found."
+      });
+    }
+
+    return NoContent();
+  }
+
 }
 
 /*

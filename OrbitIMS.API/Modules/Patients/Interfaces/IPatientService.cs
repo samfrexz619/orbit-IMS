@@ -12,6 +12,16 @@ namespace OrbitIMS.API.Modules.Patients.Interfaces
     Task<PatientResponseDto?> GetPatientByIdAsync(int id);
 
     Task<IEnumerable<PatientResponseDto>> GetAllPatientsAsync();
+
+    Task<PatientResponseDto?> UpdatePatientAsync(
+    int id,
+    UpdatePatientDto request);
+
+    Task<PatientResponseDto?> PatchPatientAsync(
+    int id,
+    PatchPatientDto request);
+
+    Task<bool> DeletePatientAsync(int id);
   }
 }
 
