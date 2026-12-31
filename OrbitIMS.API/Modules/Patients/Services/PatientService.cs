@@ -58,9 +58,9 @@ public class PatientService : IPatientService
     return new PatientResponseDto
     {
       Id = patient.Id,
-      FirstName = patient.FirstName,
-      LastName = patient.LastName,
-      Address = patient.Address,
+      FirstName = patient.FirstName.Trim(),
+      LastName = patient.LastName.Trim(),
+      Address = patient.Address.Trim(),
       CreatedAtUtc = patient.CreatedAtUtc
     };
   }
