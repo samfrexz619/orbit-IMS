@@ -5,6 +5,7 @@ using OrbitIMS.API.Infrastructure;
 using OrbitIMS.API.Modules.Patients.DTOs;
 using OrbitIMS.API.Modules.Patients.Interfaces;
 using OrbitIMS.API.Modules.Patients.Models;
+using OrbitIMS.API.Common.DTOs;
 
 namespace OrbitIMS.API.Modules.Patients.Services;
 
@@ -22,9 +23,9 @@ public class PatientService : IPatientService
   {
     var patient = new Patient
     {
-      FirstName = request.FirstName,
-      LastName = request.LastName,
-      Address = request.Address
+      FirstName = request.FirstName.Trim(),
+      LastName = request.LastName.Trim(),
+      Address = request.Address.Trim()
     };
 
     _context.Patients.Add(patient);
@@ -47,12 +48,33 @@ public class PatientService : IPatientService
     return MapToResponseDto(patient);
   }
 
-  public async Task<IEnumerable<PatientResponseDto>> GetAllPatientsAsync()
+  public async Task<PagedResponseDto<PatientResponseDto>> GetAllPatientsAsync(
+      int pageNumber,
+      int pageSize)
   {
-    var patients = await _context.Patients.ToListAsync();
+    var query = _context.Patients.AsNoTracking();
 
-    return patients.Select(MapToResponseDto);
+    var totalRecords = await query.CountAsync();
+
+    var patients = await query
+        .OrderBy(p => p.Id)
+        .Skip((pageNumber - 1) * pageSize)
+        .Take(pageSize)
+        .ToListAsync();
+
+    var totalPages = (int)Math.Ceiling(
+        (double)totalRecords / pageSize);
+
+    return new PagedResponseDto<PatientResponseDto>
+    {
+      Items = patients.Select(MapToResponseDto),
+      PageNumber = pageNumber,
+      PageSize = pageSize,
+      TotalRecords = totalRecords,
+      TotalPages = totalPages
+    };
   }
+
   public async Task<PatientResponseDto?> UpdatePatientAsync(
   int id, UpdatePatientDto request
 )

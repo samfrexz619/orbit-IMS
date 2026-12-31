@@ -1,4 +1,6 @@
+
 using Microsoft.AspNetCore.Mvc;
+using OrbitIMS.API.Common.DTOs;
 using OrbitIMS.API.Modules.Patients.DTOs;
 using OrbitIMS.API.Modules.Patients.Interfaces;
 
@@ -17,7 +19,7 @@ public class PatientController : ControllerBase
 
   [HttpPost]
   public async Task<ActionResult<PatientResponseDto>> CreatePatient(
-        CreatePatientDto request)
+      CreatePatientDto request)
   {
     var patient = await _patientService.CreatePatientAsync(request);
 
@@ -29,15 +31,36 @@ public class PatientController : ControllerBase
   }
 
   [HttpGet]
-  public async Task<ActionResult<IEnumerable<PatientResponseDto>>> GetAllPatients()
+  public async Task<ActionResult<PagedResponseDto<PatientResponseDto>>> GetAllPatients(
+      [FromQuery] int pageNumber = 1,
+      [FromQuery] int pageSize = 10)
   {
-    var patients = await _patientService.GetAllPatientsAsync();
+    if (pageNumber < 1)
+    {
+      return BadRequest(new
+      {
+        message = "Page number must be greater than zero."
+      });
+    }
+
+    if (pageSize < 1 || pageSize > 100)
+    {
+      return BadRequest(new
+      {
+        message = "Page size must be between 1 and 100."
+      });
+    }
+
+    var patients = await _patientService.GetAllPatientsAsync(
+        pageNumber,
+        pageSize);
 
     return Ok(patients);
   }
 
   [HttpGet("{id:int}")]
-  public async Task<ActionResult<PatientResponseDto>> GetPatientById(int id)
+  public async Task<ActionResult<PatientResponseDto>> GetPatientById(
+      int id)
   {
     var patient = await _patientService.GetPatientByIdAsync(id);
 
@@ -51,7 +74,6 @@ public class PatientController : ControllerBase
 
     return Ok(patient);
   }
-
 
   [HttpPut("{id:int}")]
   public async Task<ActionResult<PatientResponseDto>> UpdatePatient(
@@ -70,8 +92,6 @@ public class PatientController : ControllerBase
 
     return Ok(patient);
   }
-
-
 
   [HttpPatch("{id:int}")]
   public async Task<ActionResult<PatientResponseDto>> PatchPatient(
@@ -101,7 +121,6 @@ public class PatientController : ControllerBase
     }
   }
 
-
   [HttpDelete("{id:int}")]
   public async Task<IActionResult> DeletePatient(int id)
   {
@@ -117,9 +136,4 @@ public class PatientController : ControllerBase
 
     return NoContent();
   }
-
 }
-
-/*
-dotnet run --project OrbitIMS.API --launch-profile https
-*/
