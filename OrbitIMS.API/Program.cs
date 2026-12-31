@@ -11,8 +11,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-// Register PostgreSQL database context
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
+// Register PostgreSQL database context
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection")
@@ -22,8 +24,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<IPatientService, PatientService>();
 
 var app = builder.Build();
+// Configure HTTP request pipeline
+app.UseExceptionHandler();
 
-// Console.WriteLine(app);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
